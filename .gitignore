@@ -1,0 +1,6 @@
+.env
+*.env
+keys.json
+__pycache__/
+*.log
+*.muse-github-snapshot-sync.json

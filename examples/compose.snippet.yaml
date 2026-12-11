@@ -1,0 +1,29 @@
+# Sanitized excerpt of the production docker-compose service definition,
+# showing only what the patches need. Merge the volume mount and the
+# environment block into your own vLLM service. Secrets are intentionally
+# shown as ${...} references to your .env file -- never commit real keys.
+services:
+  qwen4:
+    image: ez-qwen4:local # custom build of vllm/vllm-openai:qwen4 (see README)
+    command:
+      - serve
+      - /models/Qwen4-35B-A3B-NVFP4
+      - --served-model-name
+      - qwen4
+      # ... (your usual vLLM serve flags)
+    volumes:
+      - qwen4-models:/models
+      - /path/to/engine_patches:/engine_patches:ro # <-- patch mount
+    environment:
+      VLLM_API_KEY: "${VLLM_API_KEY}"
+      PYTHONPATH: "/engine_patches"
+      # Hybrid MoE dispatcher
+      QWEN4_HYBRID_MOE_FORCE_INSTALL: "1"
+      QWEN4_HYBRID_MOE_MAX_TOKENS: "16"
+      QWEN4_HYBRID_MOE_DECODE_ONLY: "0"
+      # SM120 Skinny-GEMV
+      QWEN4_SM120_SKINNY_GEMV: "1"
+      QWEN4_SM120_SKINNY_MAX_M: "16"
+
+volumes:
+  qwen4-models:
